@@ -4,7 +4,9 @@
 
 应用使用 Expo SDK 58、React Native 0.88.2，以及 Node.js 26 或更新版本。AsyncStorage 保持 SDK 58 推荐的 2.2.0。CI 和 Web Docker 构建使用 Node.js 26；Expo 58 不支持 Node.js 25。Expo prebuild 根据 SDK 58 模板生成 Gradle 9.4.1。不要通过修改被忽略的原生目录，脱离 SDK 单独升级 Wrapper。
 
-React 与 React DOM 保持 19.3.1，Worklets 保持 0.13.1，以保留 Dependabot 的补丁更新。这些版本满足 React Native 的 React peer 版本范围，以及 Reanimated 4.7 对 Worklets 0.13.x 的兼容范围。SDK 当前精确推荐 19.3.0 和 0.13.0，因此 `expo.install.exclude` 只针对这两项具体推荐设置例外。Expo 推荐变化时重新评估这些例外，不要用它们绕过其他发布系列的检查。
+Gesture Handler 和 Reanimated 使用 SDK 58 推荐的 ~3.3.0 和 4.7.1。Reanimated 4.7.1 要求 Worklets 0.13.x，4.8.1 则要求 0.14.x，升级时需同时核对两者。
+
+React 与 React DOM 保持 19.3.1，符合 React Native 的 peer 版本范围。Worklets 使用 0.13.2。SDK 当前精确推荐 19.3.0 和 0.13.0，因此 `expo.install.exclude` 只针对这两项具体推荐设置例外。Expo 推荐变化时重新评估这些例外，不要用它们绕过其他发布系列的检查。
 
 ## 从源码运行
 
