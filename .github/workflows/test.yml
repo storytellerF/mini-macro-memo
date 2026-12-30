@@ -1,0 +1,31 @@
+name: Test
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - uses: ./.github/actions/setup-android
+
+      - name: Check SDK compatibility and source
+        run: |
+          npx expo install --check
+          npx expo-doctor
+          npx tsc --noEmit
+          npm run lint
+          npx expo export --platform web
+
+      - name: Verify unsigned Android build
+        if: github.event_name == 'pull_request'
+        run: npx expo prebuild && cd android && ./gradlew assembleRelease

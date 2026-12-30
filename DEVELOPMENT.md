@@ -36,6 +36,8 @@ cd android
 
 在 Windows PowerShell 中将最后一条命令换成 `.\gradlew.bat assembleRelease`。APK 位于 `android/app/build/outputs/apk/release/`。
 
+[测试工作流](.github/workflows/test.yml)在面向 `main` 的 PR 中执行无签名验证，主分支和手动构建先调用同一套检查。
+
 [Android 工作流](.github/workflows/build-android.yml) 通过 `COM_STORYTELLER_F_SIGN_*` secrets 向 [Expo 签名插件](plugins/with-android-signing.js) 提供发布签名配置。签名插件将诊断输出到 stderr，确保 `npx expo config --json` 等命令在 stdout 输出有效 JSON。
 
 SDK 58 Router 组件使用 `expo-router/tabs` 和 `expo-router/react-navigation` 导出的导航类型与基础组件。Router 自定义标签按钮应使用这些导出，确保类型与 Router 内置导航组件匹配。
@@ -56,9 +58,9 @@ arguments "-DCMAKE_OBJECT_PATH_MAX=245"
 
 ## Android CI 缓存
 
-Android 工作流使用 `gradle/actions/setup-gradle` 缓存 Gradle User Home，包括 Wrapper 分发包和下载的依赖。只有 `main` 写入缓存；pull request、tag 和其他分支只读恢复。Gradle 版本仍由 `npx expo prebuild` 生成的 Wrapper 决定。生成的 Android 项目和签名文件不包含在此缓存中。
+Android 工作流使用 `gradle/actions/setup-gradle` 缓存 Gradle User Home，包括 Wrapper 分发包和下载的依赖。只有 `main` 推送写入依赖缓存。PR 和手动检查只读恢复。[发布工作流](.github/workflows/release.yml)从标签调用同一个[构建流程](.github/workflows/build.yml)，跳过重复的 Expo 和源代码检查，只读恢复 npm 与 Gradle 的 Actions 缓存。Gradle 版本仍由 `npx expo prebuild` 生成的 Wrapper 决定。生成的 Android 项目和签名文件不包含在此缓存中。
 
-验证变更时，先在 `main` 运行工作流填充缓存，再打开 pull request，查看 setup-gradle 恢复日志和作业摘要。两次运行都必须从干净检出完成 prebuild、`assembleRelease` 和 APK artifact 上传。比较构建耗时和缓存传输大小；仅命中缓存不能证明提速。更改 Expo 依赖或生成的 Wrapper 版本后，确认构建正确解析所需版本。
+验证变更时，先在 `main` 运行工作流填充缓存，再打开 pull request，查看 setup-gradle 恢复日志和作业摘要。两次运行都必须从干净检出完成 prebuild 和 `assembleRelease`。PR 不传入签名凭据，也不上传 APK，主分支构建后验证 APK artifact。比较构建耗时和缓存传输大小；仅命中缓存不能证明提速。更改 Expo 依赖或生成的 Wrapper 版本后，确认构建正确解析所需版本。
 
 ## 依赖更新
 
